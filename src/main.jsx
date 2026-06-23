@@ -23,3 +23,6 @@ import './styles/footer.css'
 
 import './styles/mobile.css'
 import './styles/tablet.css'
+
+import './utils/fingerprint.js'
+import './api.js'

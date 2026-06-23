@@ -40,5 +40,9 @@ table{
   border-collapse:collapse;
 }
 
-
+.form-message{
+  margin-bottom:15px;
+  text-align:center;
+  font-weight:600;
+}
 

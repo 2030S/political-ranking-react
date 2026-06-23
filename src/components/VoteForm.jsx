@@ -1,5 +1,133 @@
+import { useState } from "react";
+
+import generateFingerprint from "../utils/fingerprint";
+import API_URL from "../api";
 function VoteForm() {
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [score, setScore] = useState("");
+
+    const [party, setParty] = useState(
+    "حزب الاستقلال"
+  );
+
+  const [region, setRegion] = useState(
+    "جهة طنجة تطوان الحسيمة"
+  );
+      
+  
+      async function handleSubmit() {
+
+  if (name.trim() === "") {
+    setMessage("الاسم غير صالح");
+    setMessageType("error");
+    return;
+  }
+
+  const namePattern =
+    /^[A-Za-zÀ-ÿ\u0600-\u06FF\s]{2,50}$/;
+
+  if (!namePattern.test(name)) {
+    setMessage("الاسم غير صالح");
+    setMessageType("error");
+    return;
+  }
+
+  const emailPattern =
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  if (!emailPattern.test(email)) {
+    setMessage("البريد الإلكتروني غير صالح");
+    setMessageType("error");
+    return;
+  }
+
+  const scoreNumber = Number(score);
+
+  if (
+    isNaN(scoreNumber) ||
+    scoreNumber < 1 ||
+    scoreNumber > 10
+  ) {
+    setMessage(
+      "التقييم يجب أن يكون بين 1 و 10"
+    );
+    setMessageType("error");
+    return;
+  }
+
+  try {
+
+    const payload = {
+      Fingerprint: generateFingerprint(),
+      Name: name,
+      Email: email,
+      Region: region,
+      Party: party,
+      Score: scoreNumber
+    };
+
+    const response = await fetch(
+      API_URL,
+      {
+        method: "POST",
+        body: JSON.stringify(payload)
+      }
+    );
+
+    const result =
+      await response.json();
+
+    if (!result.success) {
+
+      setMessage(result.message);
+      setMessageType("error");
+
+      return;
+
+    }
+
+    setMessage(
+      "✅ تم إرسال التقييم بنجاح"
+    );
+
+    setMessageType("success");
+
+    setName("");
+    setEmail("");
+    setScore("");
+
+    setParty(
+      "حزب الاستقلال"
+    );
+
+    setRegion(
+      "جهة طنجة تطوان الحسيمة"
+    );
+
+  } catch (error) {
+
+    setMessage(
+      "حدث خطأ أثناء الإرسال"
+    );
+
+    setMessageType("error");
+
+    console.error(error);
+
+  }
+
+}
+
+      
+
+    const [message, setMessage] = useState("");
+    const [messageType, setMessageType] = useState("");
   return (
+
+    
+    
     <section id="input-section">
 
       <h2 className="h2input">
@@ -10,17 +138,26 @@ function VoteForm() {
         type="text"
         id="name"
         placeholder="الاسم الكامل"
-        required
+        value={name}
+        onChange={(e) => setName(e.target.value)}
       />
 
       <input
         type="email"
         id="email"
         placeholder="لإميل الخاص بك"
-        required
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
       />
 
-      <select id="party">
+      
+
+
+      <select
+        id="party"
+        value={party}
+        onChange={(e) => setParty(e.target.value)}
+>
         <option value="حزب الاستقلال">حزب الاستقلال</option>
         <option value="التجمع الوطني للأحرار">التجمع الوطني للأحرار</option>
         <option value="حزب الأصالة والمعاصرة">حزب الأصالة والمعاصرة</option>
@@ -41,7 +178,11 @@ function VoteForm() {
         </option>
       </select>
 
-      <select id="region">
+      <select
+          id="region"
+          value={region}
+          onChange={(e) => setRegion(e.target.value)}
+        >
         <option>جهة طنجة تطوان الحسيمة</option>
         <option>جهة الشرق</option>
         <option>جهة فاس مكناس</option>
@@ -62,12 +203,22 @@ function VoteForm() {
         min="1"
         max="10"
         placeholder="أدخل تقييمك من 1 إلى 10"
-        required
+        value={score}
+        onChange={(e) => setScore(e.target.value)}
       />
 
-      <button type="button">
-        إرسال
-      </button>
+      {message && (
+      <p className={`form-message ${messageType}`}>
+       {message}
+       </p>
+      )}
+
+      <button
+          type="button"
+          onClick={handleSubmit}
+        >
+          إرسال
+        </button>
 
     </section>
   );
